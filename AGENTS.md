@@ -1,7 +1,7 @@
 # Engineering guidance
 
 Read [docs/architecture.md](docs/architecture.md) before any change; [ADR 0001](docs/adr/0001-foundation.md)
-holds the foundation decisions.
+holds the foundation decisions, and the README's Development section the commands.
 
 - Buy over build. Use maintained upstream libraries, native configuration and ecosystem conventions.
   Hob's own code goes into the llm-wiki compiler, the operation bus, audience projection and

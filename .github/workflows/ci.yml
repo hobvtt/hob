@@ -28,3 +28,63 @@ jobs:
       - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
         with:
           globs: "**/*.md"
+
+  typescript:
+    name: TypeScript
+    # Runner choice: see the Markdown job.
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.repository.private || (github.event.pull_request.head.repo.full_name == github.repository)) && (vars.RUNS_ON || '["self-hosted","linux","x64"]') || '["ubuntu-24.04"]') }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Installs the pnpm version named in package.json's packageManager.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec biome ci .
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm hob version
+
+  godot:
+    name: Godot
+    # Runner choice: see the Markdown job.
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.repository.private || (github.event.pull_request.head.repo.full_name == github.repository)) && (vars.RUNS_ON || '["self-hosted","linux","x64"]') || '["ubuntu-24.04"]') }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      GODOT_VERSION: "4.8"
+      # SHA-512 of Godot_v4.8-stable_linux.x86_64.zip, from the release's SHA512-SUMS.txt.
+      GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install gdtoolkit==4.8.0
+      - run: gdlint godot
+      - run: gdformat --check godot
+      - name: Install Godot
+        run: |
+          archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/$archive"
+          echo "${GODOT_SHA512}  $RUNNER_TEMP/$archive" | sha512sum --check
+          python -m zipfile -e "$RUNNER_TEMP/$archive" "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      # Godot exits 0 on a script error, so the step fails on any error it prints.
+      - name: Import and run the project headless
+        working-directory: godot
+        run: |
+          "$GODOT" --headless --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          timeout 60 "$GODOT" --headless --quit-after 5 2>&1 | tee "$RUNNER_TEMP/run.log"
+          ! grep -E "^(SCRIPT )?ERROR" "$RUNNER_TEMP/import.log" "$RUNNER_TEMP/run.log"
