@@ -1,40 +1,256 @@
 # Hob Virtual Tabletop — architecture
 
-## Architecture
+Hob is an infinitely extendable, self-hosted virtual tabletop built for complete creative freedom,
+where homebrew is mechanically indistinguishable from published rules. Hob reads the grammar of
+tabletop RPG rules, starting with D&D, so homebrew written in the style and grammar of the official
+rules is interpreted and simulated exactly like them.
 
-- System-neutral tabletop core: entities, capabilities, commands, permissions and audience-specific observations.
-- Authoritative headless server; browser, Electron and CLI clients share one operation interface.
-- Three.js rendering; prioritize a small Net Forge compatibility spike before choosing simulation infrastructure. Rapier and ECS should be supplied by the selected upstream engine, not duplicated.
-- Wiki definitions and assets are durable source content; the server owns live state. Rules execute headlessly through a separate library.
-- Optional rulesets, content and integrations extend the core through a small SDK. Manual play works without a ruleset.
-- Start with a pnpm workspace; keep app and library boundaries explicit. Extract packages only for demonstrated responsibilities. No separate MCP server required; agents use the CLI/API.
+Hob is a standard game and application built to be exceedingly agent-friendly. It bundles no agent
+and calls no model. People operate it through the GUI or the CLI; outside agent harnesses (Claude
+Code, Codex, omp and others) operate it through the CLI. Every capability is in both, except
+interactions that only make sense for a person (dragging a token, orbiting the camera). An extension
+may call a model; that is a future capability, never a requirement.
 
-## Ecosystem
+Decisions behind this document: [ADR 0001](adr/0001-foundation.md).
 
-- [hob-wiki](https://github.com/hobvtt/hob-wiki): compiled, portable knowledge.
-- [hob-rules](https://github.com/hobvtt/hob-rules): game-neutral mechanics.
-- [hob-dnd](https://github.com/hobvtt/hob-dnd): D&D 5.2 RAW and homebrew.
+## Principles
 
-The first vertical slice is a movable tabletop entity synchronized between two authorized clients. Then load a wiki definition, attach a rule and run an encounter through the same interface.
+- **Documents are web, the world is Godot, the truth is the vault.**
+- **Buy over build.** Hob's own code goes into four things no library provides: the llm-wiki
+  compiler, the operation bus, audience projection, and composition (the rules grammar, rule
+  elements, cues and flavour as data). Everything else is a maintained upstream project.
+- **Human and agent parity.** Everything a person sees has a stable id and a vault path, so a person
+  can point at it and an agent can act on it. One operation serves the GUI, the CLI and extensions,
+  with identical validation, permissions, results and undo.
+- **Infinitely extendable.** Extensions are trusted, hot-reloaded code with the same API core uses.
+  First-party features ship as extensions. Hob extends itself: an agent writes an extension, reloads
+  it and reads its diagnostics mid-session.
+- **Secrets stay on the server.** Each audience receives only what it may see. Nothing hidden is ever
+  sent to a client, in data, assets, previews or errors.
+- **Deterministic.** Actor, clock and seeded RNG come from the operation context; a session replays
+  exactly from its event log.
 
-Do not port prototype implementation details merely for parity. Retain validated requirements and appropriate, licensed implementations.
+## System
 
-## Session direction and interactive worlds
+```mermaid
+flowchart LR
+  Director[Director: Godot desktop] -->|WebSocket| Server
+  Stage[Stage: Godot window or app] -->|WebSocket| Server
+  Controller[Controller: Godot web export on phones] -->|WebSocket| Server
+  CLI[hob CLI: people, scripts, agents] --> Server
+  Server[Server: Node + TypeScript] --> Bus[Operation bus]
+  Bus --> Rules[Rules kernel]
+  Bus --> Live[Live state: SQLite event log]
+  Bus --> Proj[Audience projection] --> Server
+  Vault[(llm-wiki vault in git)] --> Compiler[Wiki compiler] --> Bus
+  Bus -->|write-back| Vault
+```
 
-One authoritative session serves three complementary interfaces: Director (DM laptop/workstation), Controller (optional browser/phone for assigned characters), Stage (shared cinematic display). The DM can run everything without connected players. Join via QR/link and authorized character assignment; reconnect without disrupting play. Director privately previews/prepares scenes and cues, monitors the actual public output, and explicitly takes presentation live. Stage has minimal chrome and configurable camera, environment, lighting, overlays, audio, transitions and tactical/cinematic/theatre-of-mind presets. Controller prioritizes contextual actions, movement, targeting, rolls, reactions, resources, inventory and permitted knowledge; no install required. Reuse shared operations and configurable panels, with server-side audience filtering; never transmit hidden data.
+### Stack
 
-Composable entities expose capabilities, contextual actions and schema-driven inspectors. During preparation the DM places doors, containers, traps, trigger regions and patrol waypoints and composes when/if/then behaviours. Runtime triggers use authoritative movement/interaction/time events; doors can be locked, unlocked or trapped; detection, disarming, bypass, resetting and patrol interruption follow configured mechanics. Use existing simulation/navigation and simple state machines where sufficient; no autonomous AI requirement. Cues compose permitted gameplay commands and presentation actions (reveal, initiative, camera, sound, lighting), with private preview that does not mutate live state. Manual, approval and automatic policies, pause/override and inspectable outcomes reduce DM workload. Share mechanical execution through hob-rules rather than inventing a parallel rules engine. Keep presentation sequencing outside mechanical execution.
+|Layer|Choice|
+|---|---|
+|Server, CLI, wiki compiler, rules, extensions|TypeScript on Node LTS, pnpm workspace|
+|Director, Stage, Controller|Godot 4 in GDScript; desktop export and web export|
+|Rendering target|Godot's Compatibility renderer, so phones and the TV match; Forward+ extras optional on desktop|
+|Documents (wiki, sheets, editors)|HTML: an embedded webview on desktop, over the canvas in the browser; CodeMirror 6 for editing|
+|Server host|Fastify|
+|Transport|WebSockets with a small JSON message protocol; Godot's built-in WebSocketPeer|
+|Schemas|TypeBox (JSON Schema): operations, messages, projections, note types; GDScript types generated from them|
+|Live state and event log|SQLite (`node:sqlite`) under `.hob/run/`|
+|Wiki parsing|unified and remark with wikilink and callout plugins, `yaml`, `csv-parse`|
+|Search|SQLite FTS5; semantic search is the agent's job|
+|Vault history|git|
+|Pathing and geometry|Recast navigation (WASM), a Clipper2 port|
+|CLI|Commander|
+|Shipping|Godot export plus Velopack for desktop installers and updates; Docker for the server|
+|Tests|Vitest; GdUnit4 for Godot scenes|
 
-## Composable presentation — flavour is free
+Each dependency's licence is confirmed when it is first adopted.
 
-Mechanical definitions and presentation recipes are independent. The renderer consumes authorized semantic events/observations and a resolved recipe, never decides hits, damage, targets, area, resource use or turn timing. A failed or disabled animation must not block play. A recipe is portable, declarative, reusable and extensible: cast/charge, projectile/model/sprite, trajectory, trail/particles, impact, aftermath, lighting, sound and camera tracks; parallel/sequential timing, delays, parameter bindings, outcome branches, variation pools and seeded presentation randomness independent of game RNG. Use existing Three.js animation, audio and particle/timeline libraries where appropriate; evaluate AVTT's existing dependencies (including three.quarks) and maintained alternatives before writing anything custom. Prefer standard glTF/GLB, textures and audio assets. Avoid one-off spell renderers or a speculative node-graph framework.
+## The llm-wiki
 
-Appearance profiles map semantic action identifiers/tags to recipes. Resolve predictable overrides (ruleset default, campaign/theme, character profile, specific action, authorized per-cast choice); document precedence and GM policy. Allow player-owned profiles and per-cast variants, including intentionally silent phases, arbitrary palette, speed, visual scale, sound timing and asset replacement. Preserve readable source, destination, actual mechanical area and outcomes through independent tactical cues, not cosmetic size. Protect secrets at every audience boundary (including asset references and preview). Stage can show cinematic detail, Controller concise feedback, Director inspectable preview; quality/reduced-motion/flashing and sound controls must not change mechanics. Cap costly effects, dispose resources, and provide simple fallbacks. Use the same recipe player for director cues and spell presentation where semantics overlap.
+The vault is hob's default persistent datastore: a git folder that a person or an agent reasons over
+with tools. It holds any agent-parseable text (Markdown, YAML, JSON, CSV, Mermaid, LaTeX) and media
+(images, audio, video), all shown in the wiki view. One vault is a shared library of notes plus
+`campaigns/<name>/`.
 
-Authoring: simple preset editor with color/scale/speed/intensity/audio/variation controls; advanced stage/track composer with preview, asset references, ordering and branching as demonstrated by use cases. Save recipes and profiles as consumer-defined wiki notes with schemas and reference validation. A preview is non-authoritative. No model or code required for ordinary reflavouring.
+Hob compiles the vault the way a compiler builds a program. The vault is the only durable store;
+everything under `.hob/cache/` can be deleted and rebuilt.
 
-Acceptance examples: one Fireball definition rendered as an ordinary burst, varied fireworks and a silent white-hot pinpoint micro-sun with a delayed deep thud; a firecracker-like vs enormous cinematic impact with the same mechanical radius/damage; Magic Missile represented by angry chickens with unchanged targeting. These must work by composition/data, not spell-name branches. Separate actual mechanical homebrew from presentation-only overrides.
+1. **Read.** One adapter per format turns a file into nodes. Media become typed assets with their
+   metadata. Extensions add adapters.
+2. **Link.** Wikilinks, embeds and typed references resolve into one graph with stable ids. Broken or
+   ambiguous links are diagnostics with a file and line.
+3. **Type.** A note's `type:` selects a schema registered by core, a rules pack or an extension.
+   Core types stay minimal: note, scene, actor, asset, cue, config. Game-specific types come from
+   packs.
+4. **Compile.** Type compilers turn typed notes into game objects (scenes and maps, actors, items,
+   interactive objects, cues, flavour recipes, rule elements). Each object records its source files.
+5. **Derive.** Search index, backlinks, thumbnails and media variants (Ogg Theora for video the
+   Stage plays) go to the cache.
+6. **Watch.** A file change recompiles only what depends on it; the running session swaps compiled
+   objects in between operations.
 
-## Development baseline
+Rules for the vault:
 
-Use a minimal TypeScript/pnpm setup, strict types, native ESM, standard package exports and focused CI. Adopt dependencies only when the first slice needs them. License selection and compatibility must be confirmed before importing prototype code or publishing packages.
+- **No hob-only syntax.** Standard Markdown with common wiki conventions (wikilinks, callouts,
+  embeds), readable by any model and in any editor. The wiki view is inspired by Obsidian.
+- **Frontmatter for keys, body for people.** A value both need has one named source of truth;
+  `hob check` flags a copy that disagrees.
+- **Predictable layout.** One folder per kind, with names an agent can guess.
+- **Configuration is vault notes with schemas**, editable in the GUI or by hand.
+- **Durable results are written back** at scene changes, at session end and on demand, then
+  committed to git.
+- **Book content is imported locally.** The repositories ship only SRD 5.2.1 (CC BY 4.0) and
+  original content; a GM imports books they own into their own vault, and hob never redistributes
+  them. Book pages are read-only; editing one creates an override note.
+
+`hob check` reports diagnostics; `hob query` returns compiled results. A note renders to HTML on the
+server (remark), the page adds Mermaid and KaTeX, and media embeds become native elements. Secret
+blocks and unrevealed notes are removed by projection before any HTML leaves the server.
+
+## Server, operations and audiences
+
+The server is a Node process with no Godot inside. It runs inside the Director app on a normal night,
+or headless (`hob serve`, the Docker image) for remote play.
+
+**Operations.** Every change is a typed operation. The bus authenticates the actor from the session,
+validates against the schema, authorizes, runs handlers on one draft, commits atomically, appends to
+the event log, publishes projections and writes vault files. `--dry-run` drops the draft. The GM can
+undo anything; a player can undo their own last move until something resolves. Any listed operation
+can require GM approval before it commits. The CLI's commands and the API's schema are generated
+from the operation schemas.
+
+**Audiences.** One projection per audience (`dm`, `stage`, `player:<id>`, `spectator`), sent as
+JSON Patch deltas. Hidden tokens, secret blocks, unrevealed notes, DCs and asset references never
+leave the server. Vision and fog are computed on the server from map geometry. Private player notes
+and GM whispers are owner-only vault notes.
+
+**Movement.** Moves are operations. Continuous movement (a player steering, a patrol walking) runs on
+the server at a fixed tick against the full map, streams positions without logging each step, and
+commits the finished walk as one move.
+
+**Joining.** The GM issues a QR code or link per player, which binds a long-lived device token.
+Passwords are optional; there are no accounts. Remote play is reached over a VPN such as Tailscale or
+a reverse proxy; hob serves plain HTTP on the LAN.
+
+**CLI.** `hob` talks to a running server or loads the vault in-process. Output is JSON when piped,
+with stable ids, documented exit codes and errors that say how to fix the problem.
+
+## Director, Stage and Controller
+
+One authoritative session, three views, none keeping its own game state.
+
+|View|Runs on|Shows|
+|---|---|---|
+|Director|The GM's laptop: the Godot app, with game panels in Godot controls and documents in a docked webview|Everything, with full live control: move any token or player, change scenes, operate any object, fire cues, run combat, steer the Stage's camera, lighting and audio. Private preview of scenes and cues, a live Stage monitor, take live|
+|Stage|A TV or projector: a second window of the Director app, or the app in Stage mode on another machine|The party's projection with minimal chrome: camera, lighting, weather, cues, music and ambience. Doubles as the spectator and stream output|
+|Controller|Each player's phone or a remote player's desktop browser: the Godot client's web export, joined by QR|A full game controller: move and interact on the map, targeting, rolls (or entered physical rolls if the GM allows), reactions, a battle view in combat, the sheet, inventory, what the character knows, personal sound cues|
+
+The GM can do or override anything a player does. A disconnected phone never pauses play, and the GM
+can run every character from the Director.
+
+### Agent views
+
+Agents see what people see, as text:
+
+- `hob view` returns the Director's open scene, camera, selection and what is on screen, so "this
+  door" resolves.
+- `hob map preview <scene>` prints a deterministic overhead ASCII grid per storey, with coordinates
+  and a legend, croppable to a region or layer. `--as player:<id>` prints only what that character
+  sees. A map edit with `--dry-run` prints the before-and-after preview and a diff.
+- `hob check` reports unreachable rooms, doors off walls, overlapping props and tokens in walls, with
+  a JSON summary of rooms and connections.
+
+Maps are stored as structured YAML; the ASCII preview is derived from the compiled map. Square grids
+first, hex later.
+
+## Rules, homebrew and presentation
+
+- **Rules are read from prose.** A rules pack ships a grammar for its game's rules language. Hob
+  parses RAW-style text (spells, features, items, actions) into rule elements, so homebrew written
+  like the published rules plays exactly like them, with no code. Each compiled block records its
+  source sentence. A sentence the grammar can't read is unresolved: at the table, play pauses and
+  the GM rules on it. Widening the grammar is ordinary extension work.
+- **Rule elements.** Triggers, predicates, selectors, calculations, effects, resources and choices,
+  registered by packs; a note's frontmatter may also compose them by hand.
+- **Step-wise resolution.** An action resolves one step at a time; at each trigger point the pack
+  declares, it pauses for reactions (Shield, Counterspell) and resumes from the state they leave. A
+  pending decision suspends the turn. Core owns the turn record; the rules pack owns turn rules.
+  The table, the CLI and the headless simulator use the same driver.
+- **One path for all content.** Homebrew and published content go through the same readers and
+  runtime. Optional rules are pages a campaign switches on.
+- **Citations.** Rule code and tests quote the published SRD text they implement.
+- **Presentation is separate.** Resolution emits semantic outcomes (source, targets, area, results).
+  A user-configurable, composable VFX engine maps them to effects built from stages (cast, travel,
+  impact, linger) and parts (particles, projectiles, light, sound, camera), seeded from the event id
+  so every audience sees the same frames. Appearance profiles resolve default, campaign, character,
+  action and per-cast overrides. Effects are Godot scenes; an effect that fails or is off never
+  blocks resolution or changes a number, and the real area and targets stay readable.
+
+## Extensions
+
+Extensions follow Pi: trusted code, no sandbox, hot-reloaded, using the same API core uses.
+
+- **Server extensions** are TypeScript, loaded in the server process. They add operations, note
+  types, format adapters, rule elements, generators, importers and integrations.
+- **Client extensions** are GDScript files and Godot assets that the server sends to every client,
+  phones included: panels, table layers, effects.
+- **Content packs** (notes, schemas, templates, art, effect scenes) need no code.
+- An extension is a folder in the vault's `extensions/` or a git or npm package named in config.
+- The extension API is unstable until 1.0, then follows semver.
+
+## Art direction
+
+An illustrated fantasy diorama: painted paper standees, storybook light and chunky low-poly scenery,
+readable first. The look lives in shaders (a toon ramp, selective outlines, coloured shadows, warm
+light, light fog, a colour grade) over bought CC0 kits. Creatures are paper standees that lie flat
+from straight above and stand when the camera tilts. 2D art comes from fixed prompt templates with
+size, background and pass/fail checks, or is drawn by a person.
+
+## Generation
+
+Generated content is ordinary vault content: written as notes and map files, deterministic from a
+seed, previewed before it applies, and undoable. Map generators emit the same YAML an agent could
+write by hand; worlds, NPCs and session prep come from the GM's own agent through the CLI.
+
+## Scope of v1
+
+In: D&D 2024 rules (SRD 5.2.1); Linux and macOS desktop, phones in any modern browser; square grids;
+English. Out of v1 but never blocked: GM-less play, a guided character builder, voice and
+transcription, sketch-to-3D map generation, image generation, Windows, hex grids, the 2014 rules,
+localization.
+
+## Repositories
+
+`hobvtt/hob` holds the app and its packages:
+
+|Package or folder|Holds|Depends on|
+|---|---|---|
+|`@hobvtt/wiki`|Format adapters, link graph, schemas, diagnostics, incremental build, HTML rendering, search|nothing in hob|
+|`@hobvtt/rules`|Rule elements, the grammar framework, step-wise execution, the turn driver|nothing in hob|
+|`@hobvtt/protocol`|TypeBox schemas for operations, messages and projections; generated GDScript types|nothing in hob|
+|`@hobvtt/core`|Game domain, the bus, projection, the event log, type compilers, the extension host|wiki, rules, protocol|
+|`@hobvtt/server`|Fastify host, WebSocket hub, auth, sessions, the Controller's web export, the `hob` CLI|core|
+|`godot/`|The Godot client: Director and Stage on desktop, Controller as a web export|protocol's generated types|
+
+`@hobvtt/wiki` and `@hobvtt/rules` never depend on hob, a game system or Godot. `hobvtt/hob-dnd` is
+the D&D 5.2.1 rules pack, an ordinary extension.
+
+## Delivery
+
+Spikes first, each throwaway: the webview in the Director on Linux and macOS; wiki Markdown in
+remark; Godot's web export on phones; one move shown on all three views with a hidden token never
+reaching the phone or the Stage. Then vertical slices, each usable from the GUI and the CLI:
+
+1. A vault on the table: a scene note compiles to a map with tokens; Director, Stage and CLI move a
+   token through one operation, with undo.
+2. The wiki in hob: read, search and edit notes in the Director and on phones, secrets projected,
+   diagnostics from `hob check`.
+3. A fight: initiative, a seeded attack, Shield as a reaction, and a RAW-style homebrew item that
+   compiles and plays like printed content; the same fight runs headless.
+4. Flavour: one Fireball as a burst, fireworks and a silent micro-sun, with identical mechanics.
+5. A living room: a trapped door, a lever-linked gate, a patrol, and a cue previewed privately then
+   taken live.
+6. Phones as Controller: join by QR, move, interact, roll, react, battle view, reconnect.
