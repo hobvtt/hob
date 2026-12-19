@@ -1,0 +1,7 @@
+// markdownlint's defaults, without the line-length rule: prose lines wrap where the writer wraps them.
+{
+  "config": {
+    "default": true,
+    "MD013": false
+  }
+}
