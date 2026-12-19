@@ -1,0 +1,23 @@
+{
+	"name": "@hobvtt/server",
+	"version": "0.0.0",
+	"description": "Hob's server and the hob CLI.",
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc -p ."
+	},
+	"bin": {
+		"hob": "./src/cli.ts"
+	},
+	"dependencies": {
+		"@hobvtt/core": "workspace:*",
+		"commander": "^15.1.0"
+	},
+	"devDependencies": {
+		"@hobvtt/protocol": "workspace:*"
+	}
+}
