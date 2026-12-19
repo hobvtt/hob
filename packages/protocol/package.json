@@ -1,0 +1,16 @@
+{
+	"name": "@hobvtt/protocol",
+	"version": "0.0.0",
+	"description": "TypeBox schemas for hob's operations, messages and projections.",
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc -p ."
+	},
+	"dependencies": {
+		"typebox": "^1.4.10"
+	}
+}
