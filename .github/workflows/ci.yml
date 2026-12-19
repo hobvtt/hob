@@ -1,0 +1,29 @@
+# Checks for every push to main and every pull request.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  markdown:
+    name: Markdown
+    # The project's self-hosted runners take pushes, and pull requests that an organisation member opens from a
+    # branch of this repository. Every other pull request (a fork's, or an outside contributor's) runs on a
+    # GitHub-hosted runner, which is free for a public repository and keeps outside code off the self-hosted ones.
+    # The repository variable RUNS_ON replaces the self-hosted labels.
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.repository.private || (github.event.pull_request.head.repo.full_name == github.repository && contains(fromJSON('["OWNER","MEMBER"]'), github.event.pull_request.author_association))) && (vars.RUNS_ON || '["self-hosted","linux","x64"]') || '["ubuntu-24.04"]') }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+        with:
+          globs: "**/*.md"
