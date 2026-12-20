@@ -1,0 +1,13 @@
+{
+	"name": "@hobvtt/wiki",
+	"version": "0.0.0",
+	"description": "Hob's llm-wiki compiler: format adapters, link graph, schemas, diagnostics and HTML rendering.",
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc -p ."
+	}
+}

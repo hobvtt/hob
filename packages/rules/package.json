@@ -1,0 +1,13 @@
+{
+	"name": "@hobvtt/rules",
+	"version": "0.0.0",
+	"description": "Hob's rules kernel: rule elements, the grammar framework and step-wise resolution.",
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc -p ."
+	}
+}
