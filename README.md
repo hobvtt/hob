@@ -12,11 +12,12 @@ and any agent can work in it alongside you through the `hob` CLI. Hob bundles no
 
 ## Development
 
-The TypeScript packages live in `packages/` and the Godot client in `godot/`. You need Node 26 (LTS)
-with corepack, which provides the pnpm version in `package.json`, and Godot 4.8 for the client.
+The TypeScript packages live in `packages/` and the Godot client in `godot/`.
+[mise](https://mise.jdx.dev) installs Node and pnpm at the versions in `.node-version` and
+`package.json`. You also need Godot 4.8 to open the client.
 
 ```sh
-corepack enable
+mise install
 pnpm install
 pnpm hob --help        # run the hob CLI from source
 pnpm check             # Biome lint and format check (pnpm fix writes fixes)
@@ -27,6 +28,11 @@ pnpm test              # Vitest, every package
 Node runs the TypeScript sources directly; nothing is built before running or testing. Open
 `godot/project.godot` in Godot 4.8 for the client; [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit)
 lints and formats its GDScript (`gdlint godot`, `gdformat godot`).
+
+`mise run ci` runs every check that CI runs, and `mise run ci:<name>` runs one; mise installs the
+tools they need. Each check is a `ci:<name>` task in `mise.toml` that lists every file it reads as
+`sources`. CI runs only the checks a change touches, so a missing source is a check that silently
+doesn't run.
 
 See [architecture](docs/architecture.md), [foundation decisions](docs/adr/0001-foundation.md) and
 [contributor guidance](AGENTS.md).

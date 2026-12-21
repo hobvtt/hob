@@ -1,0 +1,72 @@
+# The project's pinned tools and tasks, for CI (.github/workflows/ci.yml) and for your machine: `mise run ci`.
+#
+# Each check is a task named `ci:<name>` that lists every file it reads as `sources`. CI runs a check only when a change
+# touches one of them, or this file; a check without `sources` runs on every change. Shared set-up is a plain task the
+# checks name in `depends`: it runs once, and only when a check needs it. A tool only one check uses is in that check's
+# `tools`, so the others don't install it.
+min_version = "2026.12.14"
+
+[settings]
+# Node's version is in .node-version, pnpm's in package.json's packageManager.
+idiomatic_version_file_enable_tools = ["node", "pnpm"]
+
+[tasks.ci]
+description = "Every check CI runs"
+depends = ["ci:*"]
+
+[tasks."ci:markdown"]
+description = "Lint the Markdown"
+sources = ["**/*.md", "**/.markdownlint*"]
+tools."npm:markdownlint-cli2" = "0.24.2"
+run = 'markdownlint-cli2 "**/*.md"'
+
+[tasks.pnpm-install]
+description = "Install the packages the lockfile names"
+run = "pnpm install --frozen-lockfile"
+
+[tasks."ci:biome"]
+description = "Lint and check the format of everything but Markdown and the Godot project"
+depends = ["pnpm-install"]
+sources = ["**", "!**/*.md", "!godot/**", "!LICENSE"]
+run = "pnpm exec biome ci ."
+
+[tasks."ci:typecheck"]
+description = "Check the types of every package"
+depends = ["pnpm-install"]
+sources = ["packages/**", "tsconfig*.json", "package.json", "pnpm-*.yaml", ".node-version"]
+run = "pnpm typecheck"
+
+[tasks."ci:test"]
+description = "Run every package's tests"
+depends = ["pnpm-install"]
+sources = ["packages/**", "vitest.config.ts", "tsconfig*.json", "package.json", "pnpm-*.yaml", ".node-version"]
+run = "pnpm test"
+
+[tasks."ci:cli"]
+description = "Run the hob CLI from source"
+depends = ["pnpm-install"]
+sources = ["packages/**", "package.json", "pnpm-*.yaml", ".node-version"]
+run = "pnpm hob version"
+
+[tasks."ci:gdscript"]
+description = "Lint and check the format of the GDScript"
+sources = ["godot/**", "*gdlintrc", "*gdformatrc"]
+tools.uv = "0.14.0"
+tools."pipx:gdtoolkit" = { version = "4.8.0", python = "3.15" }
+run = ["gdlint godot", "gdformat --check godot"]
+
+[tasks."ci:godot"]
+description = "Import and run the Godot project headless"
+sources = ["godot/**"]
+tools.godot = "4.8-stable"
+shell = "bash -euo pipefail -c"
+# Godot exits 0 on a script error, so the check fails on any error it prints.
+run = '''
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+{
+  godot --headless --path godot --import
+  timeout 60 godot --headless --path godot --quit-after 5
+} 2>&1 | tee "$log"
+! grep -E "^(SCRIPT )?ERROR" "$log"
+'''
