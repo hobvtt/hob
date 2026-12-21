@@ -17,7 +17,7 @@ depends = ["ci:*"]
 [tasks."ci:markdown"]
 description = "Lint the Markdown"
 sources = ["**/*.md", "**/.markdownlint*"]
-tools."npm:markdownlint-cli2" = "0.24.2"
+tools."npm:markdownlint-cli2" = "0.25.0"
 run = 'markdownlint-cli2 "**/*.md"'
 
 [tasks.pnpm-install]
