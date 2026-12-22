@@ -6,3 +6,6 @@ coverage/
 .env.*
 !.env.example
 .DS_Store
+
+# What `mise run setup` installs into the checkout.
+.venv/

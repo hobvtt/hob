@@ -4,21 +4,12 @@
 # touches one of them, or this file; a check without `sources` runs on every change. Shared set-up is a plain task the
 # checks name in `depends`: it runs once, and only when a check needs it. A tool only one check uses is in that check's
 # `tools`, so the others don't install it.
-min_version = "2026.12.14"
+#
+# The tasks every project shares (`setup`, `ci`, and the workflow, shell and Markdown lint) are in .config/mise/conf.d/template.toml.
 
 [settings]
 # Node's version is in .node-version, pnpm's in package.json's packageManager.
 idiomatic_version_file_enable_tools = ["node", "pnpm"]
-
-[tasks.ci]
-description = "Every check CI runs"
-depends = ["ci:*"]
-
-[tasks."ci:markdown"]
-description = "Lint the Markdown"
-sources = ["**/*.md", "**/.markdownlint*"]
-tools."npm:markdownlint-cli2" = "0.25.0"
-run = 'markdownlint-cli2 "**/*.md"'
 
 [tasks.pnpm-install]
 description = "Install the packages the lockfile names"

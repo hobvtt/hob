@@ -17,8 +17,7 @@ The TypeScript packages live in `packages/` and the Godot client in `godot/`.
 `package.json`. You also need Godot 4.8 to open the client.
 
 ```sh
-mise install
-pnpm install
+mise run setup         # tools, packages and agent skills
 pnpm hob --help        # run the hob CLI from source
 pnpm check             # Biome lint and format check (pnpm fix writes fixes)
 pnpm typecheck
