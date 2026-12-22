@@ -11,9 +11,19 @@
 [bootstrap.packages]
 "apt:libfontconfig1" = "latest"
 
+[tools]
+node = "26.15.1"
+
 [settings]
-# Node's version is in .node-version, pnpm's in package.json's packageManager.
-idiomatic_version_file_enable_tools = ["node", "pnpm"]
+# pnpm's version is in package.json's packageManager.
+idiomatic_version_file_enable_tools = ["pnpm"]
+
+# Here and not in mise.setup.toml, because the public copy of this repository has mise.toml alone.
+[tasks."setup:deps"]
+description = "Install the locked packages"
+sources = ["package.json", "packages/*/package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"]
+outputs = ["node_modules/.modules.yaml"]
+run = "pnpm install --frozen-lockfile"
 
 [tasks.test]
 depends = ["ci:test", "ci:cli", "ci:godot"]
@@ -41,19 +51,19 @@ run = "pnpm exec biome ci ."
 [tasks."ci:types"]
 description = "Check the types of every package"
 depends = ["setup:deps"]
-sources = ["packages/**", "tsconfig*.json", "package.json", "pnpm-*.yaml", ".node-version"]
+sources = ["packages/**", "tsconfig*.json", "package.json", "pnpm-*.yaml"]
 run = "pnpm typecheck"
 
 [tasks."ci:test"]
 description = "Run every package's tests"
 depends = ["setup:deps"]
-sources = ["packages/**", "vitest.config.ts", "tsconfig*.json", "package.json", "pnpm-*.yaml", ".node-version"]
+sources = ["packages/**", "vitest.config.ts", "tsconfig*.json", "package.json", "pnpm-*.yaml"]
 run = "pnpm test"
 
 [tasks."ci:cli"]
 description = "Run the hob CLI from source"
 depends = ["setup:deps"]
-sources = ["packages/**", "package.json", "pnpm-*.yaml", ".node-version"]
+sources = ["packages/**", "package.json", "pnpm-*.yaml"]
 run = "pnpm hob version"
 
 [tasks."ci:gdscript"]
