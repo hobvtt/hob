@@ -7,35 +7,52 @@
 #
 # The tasks every project shares (`setup`, `ci`, and the workflow, shell and Markdown lint) are in .config/mise/conf.d/template.toml.
 
+# Godot loads fontconfig for the system fonts and prints an error without it, which fails ci:godot.
+[bootstrap.packages]
+"apt:libfontconfig1" = "latest"
+
 [settings]
 # Node's version is in .node-version, pnpm's in package.json's packageManager.
 idiomatic_version_file_enable_tools = ["node", "pnpm"]
 
-[tasks.pnpm-install]
-description = "Install the packages the lockfile names"
-run = "pnpm install --frozen-lockfile"
+[tasks.test]
+depends = ["ci:test", "ci:cli", "ci:godot"]
 
-[tasks."ci:biome"]
+[tasks.lint]
+depends = ["ci:gdscript"]
+
+[tasks."fmt:biome"]
+description = "Fix the lint and format of everything but Markdown and the Godot project"
+depends = ["setup:deps"]
+run = "pnpm exec biome check --write ."
+
+[tasks."fmt:gdscript"]
+description = "Format the GDScript"
+tools.uv = "0.14.0"
+tools."pipx:gdtoolkit" = { version = "4.8.0", python = "3.15" }
+run = "gdformat godot"
+
+[tasks."ci:lint"]
 description = "Lint and check the format of everything but Markdown and the Godot project"
-depends = ["pnpm-install"]
+depends = ["setup:deps"]
 sources = ["**", "!**/*.md", "!godot/**", "!LICENSE"]
 run = "pnpm exec biome ci ."
 
-[tasks."ci:typecheck"]
+[tasks."ci:types"]
 description = "Check the types of every package"
-depends = ["pnpm-install"]
+depends = ["setup:deps"]
 sources = ["packages/**", "tsconfig*.json", "package.json", "pnpm-*.yaml", ".node-version"]
 run = "pnpm typecheck"
 
 [tasks."ci:test"]
 description = "Run every package's tests"
-depends = ["pnpm-install"]
+depends = ["setup:deps"]
 sources = ["packages/**", "vitest.config.ts", "tsconfig*.json", "package.json", "pnpm-*.yaml", ".node-version"]
 run = "pnpm test"
 
 [tasks."ci:cli"]
 description = "Run the hob CLI from source"
-depends = ["pnpm-install"]
+depends = ["setup:deps"]
 sources = ["packages/**", "package.json", "pnpm-*.yaml", ".node-version"]
 run = "pnpm hob version"
 

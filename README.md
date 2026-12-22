@@ -13,15 +13,14 @@ and any agent can work in it alongside you through the `hob` CLI. Hob bundles no
 ## Development
 
 The TypeScript packages live in `packages/` and the Godot client in `godot/`.
-[mise](https://mise.jdx.dev) installs Node and pnpm at the versions in `.node-version` and
-`package.json`. You also need Godot 4.8 to open the client.
+`scripts/setup.sh` installs [mise](https://mise.jdx.dev) if you don't have it, then every tool and
+package at the version this repository pins.
 
 ```sh
 mise run setup         # tools, packages and agent skills
 pnpm hob --help        # run the hob CLI from source
-pnpm check             # Biome lint and format check (pnpm fix writes fixes)
-pnpm typecheck
-pnpm test              # Vitest, every package
+mise run lint          # Biome, types, GDScript and the shared checks (`mise run fmt` writes fixes)
+mise run test          # every package's tests, the CLI and the Godot client
 ```
 
 Node runs the TypeScript sources directly; nothing is built before running or testing. Open
