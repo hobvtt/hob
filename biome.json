@@ -6,7 +6,7 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["**", "!**/*.md", "!godot", "!.claude", "!.devcontainer", "!.markdownlint-cli2.jsonc"]
+		"includes": ["**", "!**/*.md", "!godot", "!.claude", "!.devcontainer", "!.omp", "!.markdownlint-cli2.jsonc"]
 	},
 	"formatter": {
 		"lineWidth": 120
