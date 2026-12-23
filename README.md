@@ -32,7 +32,5 @@ tools they need. Each check is a `ci:<name>` task in `mise.toml` that lists ever
 `sources`. CI runs only the checks a change touches, so a missing source is a check that silently
 doesn't run.
 
-See [architecture](docs/architecture.md), [foundation decisions](docs/adr/0001-foundation.md) and
+See the [foundation](docs/foundation.md), [architecture](docs/architecture.md), [glossary](GLOSSARY.md) and
 [contributor guidance](AGENTS.md).
-
-Related: [hob-dnd](https://github.com/hobvtt/hob-dnd), the D&D 5.2.1 rules pack.
