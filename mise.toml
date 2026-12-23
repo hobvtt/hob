@@ -1,9 +1,9 @@
 # The project's pinned tools and tasks, for CI (.github/workflows/ci.yml) and for your machine: `mise run ci`.
 #
 # Each check is a task named `ci:<name>` that lists every file it reads as `sources`. CI runs a check only when a change
-# touches one of them, or this file; a check without `sources` runs on every change. Shared set-up is a plain task the
-# checks name in `depends`: it runs once, and only when a check needs it. A tool only one check uses is in that check's
-# `tools`, so the others don't install it.
+# touches one of them, or the check's own task or tools here. Shared set-up is a plain task the checks name in `depends`:
+# it runs once, and only when a check needs it. A tool only one check uses is in that check's `tools`, so the others
+# don't install it.
 #
 # The tasks every project shares (`setup`, `ci`, and the workflow, shell and Markdown lint) are in .config/mise/conf.d/template.toml.
 
@@ -45,7 +45,11 @@ run = "gdformat godot"
 [tasks."ci:lint"]
 description = "Lint and check the format of everything but Markdown and the Godot project"
 depends = ["setup:deps"]
-sources = ["**", "!**/*.md", "!godot/**", "!LICENSE"]
+# The files Biome knows. A wildcard leaves out agent files and .github/, as biome.json's `includes` does.
+sources = [
+  "**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts", "**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs", "**/*.json",
+  "**/*.jsonc", "**/*.css", "**/*.html", "**/*.graphql", "!godot/**", "biome.json", "pnpm-*.yaml", ".gitignore",
+]
 run = "pnpm exec biome ci ."
 
 [tasks."ci:types"]
