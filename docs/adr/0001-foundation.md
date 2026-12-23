@@ -19,30 +19,31 @@ they produce.
 
 ## Product
 
-- Hob bundles no agent and calls no model. Outside harnesses use the CLI; people use the GUI or CLI.
+- Hob doesn't bundle an agent or call a model. Outside harnesses use the CLI, and people use the GUI
+  or CLI.
 - Extensions are trusted, unsandboxed and hot-reloaded. They are installed as vault folders or git or
-  npm packages named in config; there is no catalog in v1. The API is unstable until 1.0, then
-  semver. Client extensions ship GDScript and assets to every client.
+  npm packages named in config, and there is no catalog in v1. The API is unstable until 1.0, then
+  semver. Client extensions deliver GDScript and assets to every client.
 - Homebrew written in the published rules' grammar is compiled and simulated like published content.
   An unresolved rule pauses play for the GM.
-- The Director is a full live director; the GM can do or override anything a player does.
+- The Director is a full live director, and the GM can do or override anything a player does.
 
 ## Data
 
 - One vault is a shared library plus `campaigns/<name>/`, in git.
-- Core note types are note, scene, actor, asset, cue and config; game-specific types come from packs.
-- Maps are structured YAML; the ASCII preview is derived. Square grids first, hex later.
+- Core note types are note, scene, actor, asset, cue and config. Game-specific types come from packs.
+- Maps are structured YAML, and the ASCII preview is derived. Square grids first, hex later.
 - Live state is written back at scene changes, at session end and on demand.
 - Private notes and GM whispers are owner-only vault notes.
 
 ## Play
 
-- The GM can undo anything; players undo their own last move until it resolves.
-- Players join by a per-player QR code or link that binds a device token. No accounts.
+- The GM can undo anything, and players undo their own last move until it resolves.
+- Players join by a per-player QR code or link that binds a device token, and there are no accounts.
 - Remote players use the Controller in a desktop browser.
 - Players may enter physical dice rolls when the GM allows it.
-- The Stage plays music and ambience and doubles as the spectator and stream output; phones play
-  only personal cues.
+- The Stage plays music and ambience and is also the spectator and stream output. Phones play only
+  personal cues.
 
 ## Scope and publishing
 
@@ -50,9 +51,10 @@ they produce.
 - `hob` holds the app and the `@hobvtt/*` packages, with the `hob` CLI. `hob-dnd` is a separate
   rules-pack repository.
 - Linux and macOS desktop first, then Windows. Phones run in any modern browser.
-- Repositories hold only SRD 5.2.1 (CC BY 4.0) and original content. GMs import books they own
+- Repositories contain only SRD 5.2.1 (CC BY 4.0) and original content. GMs import books they own
   locally.
 - v1 supports the D&D 2024 rules (SRD 5.2.1). The 2014 rules are a later pack.
 - Out of v1 but never blocked: GM-less play, a character builder, voice, sketch-to-3D maps, image
   generation, localization.
-- Moving an existing prototype campaign is a one-off script, not a product feature.
+- A one-off script moves an existing prototype campaign. The product itself doesn't have a feature
+  for that.
