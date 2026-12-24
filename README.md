@@ -1,12 +1,12 @@
 # Hob Virtual Tabletop
 
-Run your game. Not ours.
+Run your game, not ours.
 
 An infinitely extensible, self-hosted virtual tabletop for people who take make-believe seriously.
 Write homebrew the way the rulebooks are written, and hob plays it exactly like published content.
 Run the table from your laptop, put the party's view on the TV, and hand every player a full game
-controller on their phone with nothing to install. Everything lives in a wiki of plain files you own,
-and any agent can work in it alongside you through the `hob` CLI. Hob bundles no AI and needs none.
+controller on their phone with nothing to install. Your whole game is a wiki of plain files you own,
+and any agent can work in it alongside you through the `hob` CLI. Hob doesn't bundle or need an AI.
 
 **Status:** pre-release architecture and initial development. No supported release yet.
 
@@ -23,8 +23,8 @@ mise run lint          # Biome, types, GDScript and the shared checks (`mise run
 mise run test          # every package's tests, the CLI and the Godot client
 ```
 
-Node runs the TypeScript sources directly; nothing is built before running or testing. Open
-`godot/project.godot` in Godot 4.8 for the client; [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit)
+Node runs the TypeScript sources directly, without a build step. Open
+`godot/project.godot` in Godot 4.8 for the client. [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit)
 lints and formats its GDScript (`gdlint godot`, `gdformat godot`).
 
 `mise run ci` runs every check that CI runs, and `mise run ci:<name>` runs one; mise installs the
