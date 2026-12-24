@@ -6,7 +6,18 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["**", "!**/*.md", "!godot", "!.claude", "!.devcontainer", "!.omp", "!.markdownlint-cli2.jsonc"]
+		"includes": [
+			"**",
+			"!**/*.md",
+			"!godot",
+			"!.claude",
+			"!.devcontainer",
+			"!.omp",
+			"!.markdownlint-cli2.jsonc",
+			"!paseo.json",
+			"!release-please-config.json",
+			"!.release-please-manifest.json"
+		]
 	},
 	"formatter": {
 		"lineWidth": 120
