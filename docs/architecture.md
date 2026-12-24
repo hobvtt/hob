@@ -57,7 +57,7 @@ flowchart LR
 |Server host|Fastify|
 |Transport|WebSockets with a small JSON message protocol; Godot's built-in WebSocketPeer|
 |Schemas|TypeBox (JSON Schema): operations, queries, messages, projections, note types; GDScript types generated from them|
-|Live state and event log|SQLite (`node:sqlite`) under `.hob/run/`|
+|Live state and event log|SQLite (`node:sqlite`) under `.hob/run/`, with `synchronous=FULL` so that a power loss can't undo a commit|
 |Wiki parsing|unified and remark with wikilink and callout plugins, `yaml`, `csv-parse`|
 |Rules grammar|Ohm, whose grammars extensions extend|
 |Search|SQLite FTS5; semantic search is the agent's job|
@@ -128,7 +128,7 @@ or headless (`hob serve`, the Docker image).
 
 **Operations.** Every change is a typed operation. The bus authenticates the requester from the
 connection, validates the operation against the schema and authorizes it. It runs handlers on one
-draft, then commits the draft and appends its results to the event log in one SQLite transaction. After a crash, both
+draft, then commits the draft and appends its results to the event log in one SQLite transaction. After a crash or a power loss, both
 are there or neither is. Projections, outcomes and vault files follow only from a committed draft, so nobody sees a
 change that a crash can still lose.
 `--dry-run` drops the draft. The CLI's commands and the API's schema are generated from the
