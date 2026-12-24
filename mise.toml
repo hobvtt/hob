@@ -82,13 +82,15 @@ description = "Import and run the Godot project headless"
 sources = ["godot/**"]
 tools.godot = "4.8-stable"
 shell = "bash -euo pipefail -c"
-# Godot exits 0 on a script error, so the check fails on any error it prints.
+# Godot exits 0 on a script error, so the check fails on any error it prints. `--import` ends when the import does, and
+# `--quit` after the first frame, when the main scene is ready.
+# Context7: /godotengine/godot-docs, "--quit and --import command line"
 run = '''
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 {
   godot --headless --path godot --import
-  timeout 60 godot --headless --path godot --quit-after 5
+  godot --headless --path godot --quit
 } 2>&1 | tee "$log"
 ! grep -E "^(SCRIPT )?ERROR" "$log"
 '''
