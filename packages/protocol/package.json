@@ -1,7 +1,7 @@
 {
 	"name": "@hobvtt/protocol",
 	"version": "0.0.0",
-	"description": "TypeBox schemas for hob's operations, messages and projections.",
+	"description": "TypeBox schemas for hob's operations, queries, messages and projections.",
 	"license": "MIT",
 	"type": "module",
 	"exports": {

@@ -56,7 +56,7 @@ flowchart LR
 |Documents (wiki, sheets, cards)|Typed blocks from the server, drawn with Godot controls; people edit notes in their own editor|
 |Server host|Fastify|
 |Transport|WebSockets with a small JSON message protocol; Godot's built-in WebSocketPeer|
-|Schemas|TypeBox (JSON Schema): operations, messages, projections, note types; GDScript types generated from them|
+|Schemas|TypeBox (JSON Schema): operations, queries, messages, projections, note types; GDScript types generated from them|
 |Live state and event log|SQLite (`node:sqlite`) under `.hob/run/`|
 |Wiki parsing|unified and remark with wikilink and callout plugins, `yaml`, `csv-parse`|
 |Rules grammar|Ohm, whose grammars extensions extend|
@@ -84,9 +84,9 @@ deleted and rebuilt.
    metadata. Extensions add adapters.
 2. **Link.** Wikilinks, embeds and typed references resolve into one graph with stable ids. Broken or
    ambiguous links are diagnostics with a file and line.
-3. **Type.** A note's `type:` selects a schema registered by core, a rules pack or an extension.
+3. **Type.** A note's `type:` selects a schema registered by core or an extension.
    Core types stay minimal: note, scene, actor, asset, cue, config. Game-specific types come from
-   packs.
+   rules packs.
 4. **Compile.** Type compilers turn typed notes into artifacts (scenes and maps, actors, items,
    objects, cues, flourishes, appearance profiles, rule elements). Each artifact
    records its source files. Rule elements compiled from prose live in the cache, never in a note.
@@ -128,10 +128,13 @@ or headless (`hob serve`, the Docker image).
 
 **Operations.** Every change is a typed operation. The bus authenticates the requester from the
 connection, validates the operation against the schema and authorizes it. It runs handlers on one
-draft and commits the draft atomically, then appends to the event log. Projections, outcomes and vault files
+draft and commits the draft atomically, then appends its results to the event log. Projections, outcomes and vault files
 follow from the committed draft.
 `--dry-run` drops the draft. The CLI's commands and the API's schema are generated from the
-operation schemas.
+operation and query schemas.
+
+**Queries.** Every read, such as `hob view`, `hob query`, `hob check` or `hob map preview`, is a typed query. It is
+authorized like an operation but doesn't change state, so it has no undo and no event.
 
 **Undo and approval.** The GM can undo anything back to the last checkpoint. A player can undo their
 own last operation until something depends on it. A roll, a trigger or an outcome counts, and so does
@@ -154,7 +157,7 @@ present character perceives through a *shared* sense (sight in Bright Light or D
 reveals; a *personal* sense (darkvision, truesight) reaches only that character's player, and so does a whisper.
 The rules pack marks which senses are which. Hidden tokens, secret blocks, unrevealed notes, DCs
 and asset references never leave the server. Vision and fog of war are computed on the server from map
-geometry. Private player notes and GM whispers are owner-only vault notes.
+geometry. An area that an audience stops perceiving is covered again, unless the GM has revealed it. Private player notes and GM whispers are owner-only vault notes.
 
 **Movement.** Moves are operations. Continuous movement (a player steering, a patrol walking) runs on
 the server at a fixed tick rate against the full map. The server streams positions without logging each
@@ -277,9 +280,9 @@ Out of v1 but never blocked:
 |---|---|---|
 |`@hobvtt/wiki`|Format adapters, link graph, schemas, diagnostics, incremental build, document blocks, search|nothing in hob|
 |`@hobvtt/rules`|Rule elements, the grammar framework, step-wise resolution, the turn driver|nothing in hob|
-|`@hobvtt/protocol`|TypeBox schemas for operations, messages and projections; generated GDScript types|nothing in hob|
+|`@hobvtt/protocol`|TypeBox schemas for operations, queries, messages and projections; generated GDScript types|nothing in hob|
 |`@hobvtt/core`|Game domain, the bus, projection, the event log, type compilers, the extension host|wiki, rules, protocol|
-|`@hobvtt/server`|Fastify host, WebSocket hub, auth, sessions, the Controller's web export, the `hob` CLI|core|
+|`@hobvtt/server`|Fastify host, WebSocket hub, auth, client connections, the Controller's web export, the `hob` CLI|core|
 |`@hobvtt/dnd`|The D&D rules pack (SRD 5.2.1), an ordinary extension that lives here until the extension API is stable|the public extension API|
 |`godot/`|The Godot client, with Director and Stage on the desktop and Controller as a web export|protocol's messages|
 

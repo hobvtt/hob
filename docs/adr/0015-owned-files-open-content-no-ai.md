@@ -2,7 +2,7 @@
 
 Status: accepted, 2026-12-23.
 
-These constraints come from the owner. A campaign is a vault of plain Markdown, YAML and media in git, which its owner keeps.
+These constraints come from the owner. A campaign is plain Markdown, YAML and media in the vault, a git folder that its owner keeps.
 Hob doesn't bundle an agent or call a model. People and outside agents use the same operations through the app or the CLI.
 
 - The code is MIT licensed.

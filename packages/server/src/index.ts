@@ -2,7 +2,7 @@
 import { protocolVersion } from "@hobvtt/core";
 import { Command } from "commander";
 
-/** Builds the `hob` CLI. Every command is generated from, or calls, a typed operation. */
+/** Builds the `hob` CLI. Every command is generated from, or calls, a typed operation or query. */
 export function createProgram(): Command {
 	const program = new Command("hob")
 		.description("Hob Virtual Tabletop: run the server, and query and change a vault.")
