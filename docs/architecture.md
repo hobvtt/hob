@@ -128,8 +128,9 @@ or headless (`hob serve`, the Docker image).
 
 **Operations.** Every change is a typed operation. The bus authenticates the requester from the
 connection, validates the operation against the schema and authorizes it. It runs handlers on one
-draft and commits the draft atomically, then appends its results to the event log. Projections, outcomes and vault files
-follow from the committed draft.
+draft, then commits the draft and appends its results to the event log in one SQLite transaction. After a crash, both
+are there or neither is. Projections, outcomes and vault files follow only from a committed draft, so nobody sees a
+change that a crash can still lose.
 `--dry-run` drops the draft. The CLI's commands and the API's schema are generated from the
 operation and query schemas.
 
