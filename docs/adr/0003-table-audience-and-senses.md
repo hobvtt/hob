@@ -4,8 +4,8 @@ Status: accepted, 2026-12-20.
 
 The Stage, spectators and stream output are one `table` audience, alongside `gm` and one `player:<id>`
 per player (with the characters assigned to them). The table sees what any present character
-perceives through a sense the rules pack marks as shared (ordinary sight in light), plus anything the
-GM reveals; a personal sense (darkvision, truesight, a whisper) reaches only that character's player.
+perceives through a sense the rules pack marks as shared (sight in Bright Light or Dim Light), plus anything the
+GM reveals; a personal sense (darkvision, truesight) reaches only that character's player, and so does a whisper.
 We chose this so a split party still fills the TV while a character's private perception stays secret.
 
 ## Considered options

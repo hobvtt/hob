@@ -1,7 +1,7 @@
 {
 	"name": "@hobvtt/wiki",
 	"version": "0.0.0",
-	"description": "Hob's llm-wiki compiler: format adapters, link graph, schemas, diagnostics and HTML rendering.",
+	"description": "Hob's wiki compiler: format adapters, link graph, schemas, diagnostics, document blocks and search.",
 	"license": "MIT",
 	"type": "module",
 	"exports": {

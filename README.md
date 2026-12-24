@@ -2,7 +2,7 @@
 
 Run your game. Not ours.
 
-An infinitely extendable, self-hosted virtual tabletop for people who take make-believe seriously.
+An infinitely extensible, self-hosted virtual tabletop for people who take make-believe seriously.
 Write homebrew the way the rulebooks are written, and hob plays it exactly like published content.
 Run the table from your laptop, put the party's view on the TV, and hand every player a full game
 controller on their phone with nothing to install. Everything lives in a wiki of plain files you own,

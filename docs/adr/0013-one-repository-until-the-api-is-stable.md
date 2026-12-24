@@ -2,7 +2,7 @@
 
 Status: accepted, 2026-12-23.
 
-The D&D 5.2.1 rules pack is a package here, built only on the public extension API. The rules engine and the pack change
+The D&D rules pack (SRD 5.2.1) is a package here, built only on the public extension API. The rules engine and the pack change
 together, and two repositories would make each change two pull requests.
 
 ## Considered options

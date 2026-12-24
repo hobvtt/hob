@@ -19,7 +19,7 @@ that exports to the web. The server offers it over plain HTTP on the local netwo
 - `mise.toml` pins the standard build of Godot, because the .NET build refuses to export even a GDScript project to the web.
 - Browser features that need HTTPS, such as the screen wake lock, are missing on phones. NoSleep.js is the workaround,
   and no real phone has tested it yet.
-- Phones reload pages and pause background tabs, so a Controller must recover its whole state on reconnecting.
+- Phones reload pages and pause background tabs, so a Controller must resync its whole projection when it reconnects.
 
 Sources, read 2026-12-23: the Godot guide to [exporting for the web](https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_web.html),
 [`features.js` at 4.8](https://github.com/godotengine/godot/blob/4.8-stable/platform/web/js/engine/features.js),

@@ -5,7 +5,7 @@ Status: accepted, 2026-12-20.
 A session is a game night that the GM explicitly starts and ends. Server restarts don't end it. The event log belongs to the campaign and continues across
 sessions. When a session ends, write-back is committed to git at a checkpoint that undo and replay
 don't cross. We chose this because the vault in
-git stays the only durable store and git already gives the GM history across nights, while one log per
+git stays the system of record and git already gives the GM history across nights, while one log per
 campaign survives crashes mid-session without inventing a session per server run.
 
 ## Considered options

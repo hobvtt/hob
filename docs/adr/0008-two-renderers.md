@@ -3,7 +3,7 @@
 Status: accepted, 2026-12-23.
 
 The Director and Stage use Godot's Forward+ renderer, for volumetric fog, depth of field and better glow, because the look
-of the shared display is the bar for every slice. Phones use Compatibility, the only renderer the web export has.
+of the Stage is the bar for every slice. Phones use Compatibility, the only renderer the web export has.
 
 ## Considered options
 

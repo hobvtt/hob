@@ -1,9 +1,9 @@
-# 0014. Agents look at pictures, and checks have limits
+# 0014. Agents look at screenshots, and checks have limits
 
 Status: accepted, 2026-12-23.
 
-Agents write nearly all the code, so they must see the result. One command renders named scenes as the Stage and as a phone,
-agents inspect the pictures, and the owner approves the look of each slice. Text previews still check a map's layout.
+Agents write nearly all the code, so they must see the result. One command takes screenshots of named scenes as the Stage and as a phone,
+agents inspect them, and the owner approves the look of each slice. Text previews still check a map's layout.
 
 - All checks for one change finish within 5 minutes, and all unit tests within 60 seconds.
 - One slice is in progress at a time. It is done when the owner has played it and approved its look.

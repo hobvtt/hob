@@ -1,9 +1,9 @@
-# 0009. Hob's own rules engine reads prose with Ohm
+# 0009. Hob's own rules engine parses prose with Ohm
 
 Status: accepted, 2026-12-23.
 
-Reading homebrew from prose is the product, and no engine we found does it, so Hob builds the engine and uses the Ohm parser
-library for the grammar. Ohm grammars inherit from each other, so an extension can add a clause to a rules pack.
+Parsing homebrew from prose is the product, and no engine we found does it, so Hob builds the engine and uses the Ohm parser
+library for the grammar. Ohm grammars inherit from each other, so an extension can extend a rules pack's grammar.
 
 ## Considered options
 
@@ -15,7 +15,7 @@ library for the grammar. Ohm grammars inherit from each other, so an extension c
 ## Consequences
 
 - Coverage is the project's largest risk. An earlier prototype fully simulated 64 of 339 SRD spells and 130 of 341 creatures.
-- Before a session, `hob check` must read every sentence that the party and that session's creatures use. Anything else pauses
+- Before a session, `hob check` must parse every sentence that the party and that session's creatures use. Anything else pauses
   for the GM's ruling and is never guessed.
 - Ohm 17 is the stable line and 18 is in beta. Only the grammar framework in `@hobvtt/rules` imports it.
 

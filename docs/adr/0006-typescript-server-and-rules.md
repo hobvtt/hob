@@ -2,7 +2,7 @@
 
 Status: accepted, 2026-12-23.
 
-A Node process owns all game state, and Godot clients talk to it over WebSockets in JSON. Reading prose, a quick CLI and
+A Node process owns all game state, and Godot clients talk to it over WebSockets in JSON. Parsing prose, a quick CLI and
 fast tests are what TypeScript is good at, and the server runs without a game engine. TypeBox schemas define the messages.
 
 ## Considered options
