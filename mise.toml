@@ -13,6 +13,9 @@
 
 [tools]
 node = "26.15.1"
+# For the tasks' gdtoolkit. mise installs uv before the pipx tools that need it only when uv is listed here, and the dev
+# container's image installs both at once. Context7: /jdx/mise, "pypi backend requirements"
+uv = "0.14.0"
 
 [settings]
 # pnpm's version is in package.json's packageManager.
