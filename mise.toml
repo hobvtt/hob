@@ -1,4 +1,4 @@
-# The project's pinned tools and tasks, for CI (.github/workflows/ci.yml) and for your machine: `mise run ci`.
+# The project's pinned tools and tasks, for CI (.forgejo/workflows/ci.yml) and for your machine: `mise run ci`.
 #
 # Each check is a task named `ci:<name>` that lists every file it reads as `sources`. CI runs a check only when a change
 # touches one of them, or the check's own task or tools here. Shared set-up is a plain task the checks name in `depends`:
