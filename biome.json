@@ -17,7 +17,8 @@
 			"!.mcp.json",
 			"!paseo.json",
 			"!release-please-config.json",
-			"!.release-please-manifest.json"
+			"!.release-please-manifest.json",
+			"!scripts/close-parents.mjs"
 		]
 	},
 	"formatter": {
