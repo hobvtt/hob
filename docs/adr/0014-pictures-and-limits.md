@@ -7,7 +7,7 @@ agents inspect them, and the owner approves the look of each slice. Text preview
 
 - All checks for one change finish within 5 minutes, and all unit tests within 60 seconds.
 - One slice is in progress at a time. It is done when the owner has played it and approved its look.
-- A foundation decision changes only when a written, measured limit is missed, and only through a new ADR.
+- A foundation decision changes only when a written, measured limit is missed. The change corrects the ADR of its topic.
 
 ## Considered options
 
